@@ -1,0 +1,11 @@
+# Large model artifacts and dataset (re-generated via `python -m ml.train_pipeline`)
+artifacts/*.joblib
+Airbnb_data.xlsx
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.env

@@ -1,0 +1,211 @@
+{
+  "metrics": {
+    "mse": 0.1557,
+    "mae": 0.2826,
+    "r2": 0.7045,
+    "train_rows": 59138,
+    "test_rows": 14785
+  },
+  "feature_importances": [
+    {
+      "feature": "room_type",
+      "importance": 0.3719
+    },
+    {
+      "feature": "bathrooms",
+      "importance": 0.1206
+    },
+    {
+      "feature": "longitude",
+      "importance": 0.0925
+    },
+    {
+      "feature": "latitude",
+      "importance": 0.0639
+    },
+    {
+      "feature": "zipcode",
+      "importance": 0.0633
+    },
+    {
+      "feature": "host_tenure",
+      "importance": 0.0418
+    },
+    {
+      "feature": "accommodates",
+      "importance": 0.0334
+    },
+    {
+      "feature": "amenities_count",
+      "importance": 0.0332
+    },
+    {
+      "feature": "neighbourhood_popularity",
+      "importance": 0.0278
+    },
+    {
+      "feature": "review_scores_rating",
+      "importance": 0.0249
+    },
+    {
+      "feature": "bedrooms",
+      "importance": 0.0244
+    },
+    {
+      "feature": "days_since_last_review",
+      "importance": 0.0222
+    }
+  ],
+  "numeric_medians": {
+    "accommodates": 2.0,
+    "bathrooms": 1.0,
+    "host_response_rate": 1.0,
+    "latitude": 40.661,
+    "longitude": -76.999,
+    "number_of_reviews": 6.0,
+    "review_scores_rating": 94.0,
+    "bedrooms": 1.0,
+    "beds": 1.0,
+    "host_tenure": 4451.0,
+    "days_since_last_review": 3514.0,
+    "amenities_count": 17.0,
+    "neighbourhood_popularity": 8182.0
+  },
+  "categorical_options": {
+    "property_type": [
+      "Apartment",
+      "Bed & Breakfast",
+      "Boat",
+      "Boutique hotel",
+      "Bungalow",
+      "Cabin",
+      "Camper/RV",
+      "Castle",
+      "Cave",
+      "Chalet",
+      "Condominium",
+      "Dorm",
+      "Earth House",
+      "Guest suite",
+      "Guesthouse",
+      "Hostel",
+      "House",
+      "Hut",
+      "In-law",
+      "Island",
+      "Loft",
+      "Other",
+      "Serviced apartment",
+      "Tent",
+      "Timeshare",
+      "Tipi",
+      "Townhouse",
+      "Train",
+      "Treehouse",
+      "Vacation home",
+      "Villa",
+      "Yurt"
+    ],
+    "room_type": [
+      "Entire home/apt",
+      "Private room",
+      "Shared room"
+    ],
+    "bed_type": [
+      "Airbed",
+      "Couch",
+      "Futon",
+      "Pull-out Sofa",
+      "Real Bed"
+    ],
+    "cancellation_policy": [
+      "flexible",
+      "moderate",
+      "strict",
+      "super_strict_30",
+      "super_strict_60"
+    ],
+    "city": [
+      "Boston",
+      "Chicago",
+      "DC",
+      "LA",
+      "NYC",
+      "SF"
+    ]
+  },
+  "city_geo": {
+    "Boston": {
+      "latitude": 42.34551,
+      "longitude": -71.07725,
+      "zipcode": "2130"
+    },
+    "Chicago": {
+      "latitude": 41.90957,
+      "longitude": -87.66274,
+      "zipcode": "60647"
+    },
+    "DC": {
+      "latitude": 38.91211,
+      "longitude": -77.02251,
+      "zipcode": "20002"
+    },
+    "LA": {
+      "latitude": 34.06701,
+      "longitude": -118.34989,
+      "zipcode": "90291"
+    },
+    "NYC": {
+      "latitude": 40.72383,
+      "longitude": -73.95652,
+      "zipcode": "11211"
+    },
+    "SF": {
+      "latitude": 37.76866,
+      "longitude": -122.42723,
+      "zipcode": "94110"
+    }
+  },
+  "top_neighbourhoods": [
+    "Unknown",
+    "Williamsburg",
+    "Venice",
+    "Bedford-Stuyvesant",
+    "Hollywood",
+    "Hell's Kitchen",
+    "Mid-Wilshire",
+    "Harlem",
+    "Bushwick",
+    "Mission District",
+    "Upper West Side",
+    "Upper East Side",
+    "Astoria",
+    "East Harlem",
+    "Crown Heights",
+    "West Hollywood",
+    "Lower East Side",
+    "East Village",
+    "Santa Monica",
+    "Silver Lake",
+    "Capitol Hill",
+    "Hamilton Heights",
+    "Echo Park",
+    "Long Beach",
+    "Richmond District",
+    "Chelsea",
+    "Park Slope",
+    "Alphabet City",
+    "Downtown",
+    "Hollywood Hills",
+    "Bernal Heights",
+    "The Castro",
+    "Clinton Hill",
+    "Western Addition/NOPA",
+    "Dorchester",
+    "Washington Heights",
+    "Greenpoint",
+    "Jamaica Plain",
+    "Outer Sunset",
+    "Noe Valley"
+  ]
+}

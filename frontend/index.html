@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Airbnb Price Prediction & Insights</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          A
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-slate-900">Airbnb Price Prediction & Insights</h1>
+          <p class="text-xs text-slate-500">Random Forest ML Pipeline &bull; Text, DOCX &amp; PDF Ingestion</p>
+        </div>
+      </div>
+      <div id="model-metrics" class="flex items-center gap-3 text-xs">
+        <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-medium">Loading model metrics...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left Column: Input Tabs -->
+    <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <!-- Tabs -->
+      <div class="flex border-b border-slate-200 mb-6 gap-2">
+        <button data-tab="text" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-rose-500 text-rose-600">
+          Text Input
+        </button>
+        <button data-tab="doc" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          DOCX / PDF Upload
+        </button>
+        <button data-tab="form" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          Structured Form
+        </button>
+      </div>
+
+      <!-- Tab 1: Text Input -->
+      <div id="tab-text" class="tab-panel space-y-4">
+        <div class="flex items-center justify-between">
+          <label class="text-sm font-medium text-slate-700">Paste listing description or key-value specs</label>
+          <button type="button" id="load-sample-btn" class="text-xs font-semibold text-rose-600 hover:underline">
+            Load Sample Text
+          </button>
+        </div>
+        <textarea id="raw-text-input" rows="9"
+          class="w-full rounded-xl border border-slate-300 p-3.5 text-sm focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none"
+          placeholder="Example:&#10;City: NYC&#10;Property Type: Apartment&#10;Room Type: Entire home/apt&#10;Accommodates: 4&#10;Bedrooms: 2&#10;Bathrooms: 1.5&#10;Beds: 2&#10;Amenities: WiFi, Kitchen, Air conditioning, Washer&#10;Review Scores Rating: 96&#10;Number of Reviews: 32"></textarea>
+        <button id="predict-text-btn"
+          class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-sm transition">
+          Predict Price from Text
+        </button>
+      </div>
+
+      <!-- Tab 2: Document Upload -->
+      <div id="tab-doc" class="tab-panel hidden space-y-4">
+        <label class="block text-sm font-medium text-slate-700">Upload a property sheet (`.docx`, `.pdf`, or `.txt`)</label>
+        <div id="drop-zone"
+          class="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-rose-400 transition cursor-pointer bg-slate-50">
+          <input id="doc-file-input" type="file" accept=".docx,.pdf,.txt" class="hidden" />
+          <p class="text-sm font-semibold text-slate-700">Click to select a file or drag &amp; drop here</p>
+          <p class="text-xs text-slate-500 mt-1">Supports Word (.docx), PDF (.pdf), and plain text (.txt)</p>
+          <p id="selected-file-name" class="text-xs font-semibold text-rose-600 mt-3"></p>
+        </div>
+        <button id="predict-doc-btn"
+          class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-sm transition">
+          Extract &amp; Predict from Document
+        </button>
+      </div>
+
+      <!-- Tab 3: Structured Form -->
+      <form id="tab-form" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">City</label>
+            <select name="city" id="f-city" class="w-full rounded-lg border border-slate-300 p-2.5 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Property Type</label>
+            <select name="property_type" id="f-property_type" class="w-full rounded-lg border border-slate-300 p-2.5 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Room Type</label>
+            <select name="room_type" id="f-room_type" class="w-full rounded-lg border border-slate-300 p-2.5 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bed Type</label>
+            <select name="bed_type" id="f-bed_type" class="w-full rounded-lg border border-slate-300 p-2.5 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Accommodates</label>
+            <input type="number" name="accommodates" id="f-accommodates" value="4" min="1" max="20" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bedrooms</label>
+            <input type="number" name="bedrooms" id="f-bedrooms" value="2" min="0" max="20" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Bathrooms</label>
+            <input type="number" step="0.5" name="bathrooms" id="f-bathrooms" value="1.5" min="0" max="20" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Beds</label>
+            <input type="number" name="beds" id="f-beds" value="2" min="0" max="30" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Cancellation Policy</label>
+            <select name="cancellation_policy" id="f-cancellation_policy" class="w-full rounded-lg border border-slate-300 p-2.5 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Review Score Rating (0-100)</label>
+            <input type="number" step="0.5" name="review_scores_rating" id="f-review_scores_rating" value="96" min="0" max="100" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Number of Reviews</label>
+            <input type="number" name="number_of_reviews" id="f-number_of_reviews" value="25" min="0" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Zipcode (optional)</label>
+            <input type="text" name="zipcode" id="f-zipcode" placeholder="Auto from city if blank" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Amenities (comma-separated)</label>
+            <input type="text" name="amenities" id="f-amenities" value="{Wireless Internet,Kitchen,Air conditioning,Heating,Washer}" class="w-full rounded-lg border border-slate-300 p-2.5" />
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="f-cleaning_fee" checked class="rounded text-rose-500" />
+            <label for="f-cleaning_fee" class="text-xs font-semibold text-slate-700">Cleaning Fee Charged</label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="checkbox" id="f-instant_bookable" class="rounded text-rose-500" />
+            <label for="f-instant_bookable" class="text-xs font-semibold text-slate-700">Instant Bookable</label>
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-semibold text-sm shadow-sm transition">
+          Predict Price from Form
+        </button>
+      </form>
+
+      <div id="error-box" class="hidden mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm"></div>
+    </section>
+
+    <!-- Right Column: Prediction Output -->
+    <section class="lg:col-span-5 space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500">Prediction Result</h2>
+          <span id="source-badge" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-600"></span>
+        </div>
+
+        <div id="result-placeholder" class="py-10 text-center text-slate-400 text-sm">
+          Submit text, a `.docx`/`.pdf` file, or form values to estimate the nightly listing price.
+        </div>
+
+        <div id="result-content" class="hidden space-y-5">
+          <div class="p-5 rounded-2xl bg-gradient-to-br from-rose-500 to-rose-600 text-white shadow-sm">
+            <p class="text-xs uppercase tracking-wider opacity-90">Estimated Nightly Price</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="predicted-price" class="text-4xl font-extrabold">$0.00</span>
+              <span class="text-sm opacity-90">/ night</span>
+            </div>
+            <p class="text-xs mt-2 opacity-90">Model output (`log_price`): <span id="log-price" class="font-mono font-semibold"></span></p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span id="recognized-count" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold"></span>
+            <span id="imputed-count" class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold"></span>
+          </div>
+
+          <button id="send-to-form-btn"
+            class="w-full py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+            Load Extracted Fields into Form to Fine-Tune
+          </button>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Features Used</h3>
+            <div class="max-h-64 overflow-y-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-xs text-left">
+                <tbody id="features-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Importances Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Top Price Drivers (Random Forest)</h2>
+        <div id="feature-importance-list" class="space-y-2.5 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let lastFeatures = null;
+
+    // Tab switching
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    function switchTab(name) {
+      tabButtons.forEach(btn => {
+        const active = btn.dataset.tab === name;
+        btn.classList.toggle('border-rose-500', active);
+        btn.classList.toggle('text-rose-600', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+      tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== `tab-${name}`));
+    }
+    tabButtons.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    function showError(msg) {
+      const box = document.getElementById('error-box');
+      if (!msg) { box.classList.add('hidden'); return; }
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function renderResult(data) {
+      showError(null);
+      lastFeatures = data.features_used;
+      document.getElementById('result-placeholder').classList.add('hidden');
+      document.getElementById('result-content').classList.remove('hidden');
+
+      document.getElementById('predicted-price').textContent = `$${data.predicted_price.toFixed(2)}`;
+      document.getElementById('log-price').textContent = data.log_price;
+
+      const badge = document.getElementById('source-badge');
+      badge.textContent = `Source: ${data.source_type.toUpperCase()}`;
+      badge.classList.remove('hidden');
+
+      document.getElementById('recognized-count').textContent = `${data.recognized_fields.length} Extracted / Provided`;
+      document.getElementById('imputed-count').textContent = `${data.imputed_fields.length} Defaulted`;
+
+      const tbody = document.getElementById('features-table-body');
+      tbody.innerHTML = '';
+      const imputedSet = new Set(data.imputed_fields);
+      Object.entries(data.features_used).forEach(([k, v]) => {
+        const tr = document.createElement('tr');
+        const isImputed = imputedSet.has(k);
+        tr.innerHTML = `
+          <td class="px-3 py-1.5 font-medium text-slate-600">${k}</td>
+          <td class="px-3 py-1.5 text-slate-800 break-all">${v}</td>
+          <td class="px-3 py-1.5 text-right">
+            <span class="px-1.5 py-0.5 rounded ${isImputed ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
+              ${isImputed ? 'default' : 'parsed'}
+            </span>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Load metadata (dropdowns, metrics, feature importances)
+    async function loadMetadata() {
+      try {
+        const res = await fetch('/api/metadata');
+        const meta = await res.json();
+
+        document.getElementById('model-metrics').innerHTML = `
+          <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">R²: ${meta.metrics.r2}</span>
+          <span class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-semibold">MAE: ${meta.metrics.mae}</span>
+        `;
+
+        const opts = meta.categorical_options;
+        ['city', 'property_type', 'room_type', 'bed_type', 'cancellation_policy'].forEach(field => {
+          const sel = document.getElementById(`f-${field}`);
+          if (!sel || !opts[field]) return;
+          sel.innerHTML = opts[field].map(v => `<option value="${v}">${v}</option>`).join('');
+        });
+        if (opts.city?.includes('NYC')) document.getElementById('f-city').value = 'NYC';
+        if (opts.property_type?.includes('Apartment')) document.getElementById('f-property_type').value = 'Apartment';
+        if (opts.room_type?.includes('Entire home/apt')) document.getElementById('f-room_type').value = 'Entire home/apt';
+        if (opts.bed_type?.includes('Real Bed')) document.getElementById('f-bed_type').value = 'Real Bed';
+        if (opts.cancellation_policy?.includes('moderate')) document.getElementById('f-cancellation_policy').value = 'moderate';
+
+        const impList = document.getElementById('feature-importance-list');
+        const maxImp = meta.feature_importances[0]?.importance || 1;
+        impList.innerHTML = meta.feature_importances.slice(0, 8).map(item => {
+          const pct = Math.round((item.importance / maxImp) * 100);
+          return `
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-medium text-slate-700">${item.feature}</span>
+                <span class="text-slate-500">${(item.importance * 100).toFixed(1)}%</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2">
+                <div class="bg-rose-500 h-2 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        console.error('Failed to load metadata', e);
+      }
+    }
+    loadMetadata();
+
+    // Sample text button
+    document.getElementById('load-sample-btn').addEventListener('click', () => {
+      document.getElementById('raw-text-input').value =
+`City: NYC
+Property Type: Apartment
+Room Type: Entire home/apt
+Accommodates: 4
+Bedrooms: 2
+Bathrooms: 1.5
+Beds: 2
+Bed Type: Real Bed
+Cancellation Policy: moderate
+Cleaning Fee: True
+Instant Bookable: True
+Review Scores Rating: 96
+Number of Reviews: 42
+Zipcode: 10001
+Amenities: WiFi, Kitchen, Air conditioning, Heating, Washer, Dryer, TV`;
+    });
+
+    // Predict from text
+    document.getElementById('predict-text-btn').addEventListener('click', async () => {
+      const text = document.getElementById('raw-text-input').value.trim();
+      if (!text) return showError('Please enter listing text first.');
+      try {
+        const res = await fetch('/api/predict/text', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Prediction failed');
+        renderResult(data);
+      } catch (e) {
+        showError(e.message);
+      }
+    });
+
+    // Drag & drop + file upload
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('doc-file-input');
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-rose-400'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-rose-400'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('border-rose-400');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        document.getElementById('selected-file-name').textContent = e.dataTransfer.files[0].name;
+      }
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) {
+        document.getElementById('selected-file-name').textContent = fileInput.files[0].name;
+      }
+    });
+
+    document.getElementById('predict-doc-btn').addEventListener('click', async () => {
+      if (!fileInput.files.length) return showError('Please select a .docx, .pdf, or .txt file.');
+      const fd = new FormData();
+      fd.append('file', fileInput.files[0]);
+      try {
+        const res = await fetch('/api/predict/document', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Document prediction failed');
+        renderResult(data);
+      } catch (e) {
+        showError(e.message);
+      }
+    });
+
+    // Predict from structured form
+    document.getElementById('tab-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        city: document.getElementById('f-city').value,
+        property_type: document.getElementById('f-property_type').value,
+        room_type: document.getElementById('f-room_type').value,
+        bed_type: document.getElementById('f-bed_type').value,
+        accommodates: parseInt(document.getElementById('f-accommodates').value, 10),
+        bedrooms: parseInt(document.getElementById('f-bedrooms').value, 10),
+        bathrooms: parseFloat(document.getElementById('f-bathrooms').value),
+        beds: parseInt(document.getElementById('f-beds').value, 10),
+        cancellation_policy: document.getElementById('f-cancellation_policy').value,
+        review_scores_rating: parseFloat(document.getElementById('f-review_scores_rating').value),
+        number_of_reviews: parseInt(document.getElementById('f-number_of_reviews').value, 10),
+        zipcode: document.getElementById('f-zipcode').value.trim() || null,
+        amenities: document.getElementById('f-amenities').value.trim(),
+        cleaning_fee: document.getElementById('f-cleaning_fee').checked,
+        instant_bookable: document.getElementById('f-instant_bookable').checked ? 't' : 'f'
+      };
+      try {
+        const res = await fetch('/api/predict/form', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Form prediction failed');
+        renderResult(data);
+      } catch (e) {
+        showError(e.message);
+      }
+    });
+
+    // Send extracted fields to form
+    document.getElementById('send-to-form-btn').addEventListener('click', () => {
+      if (!lastFeatures) return;
+      ['city', 'property_type', 'room_type', 'bed_type', 'cancellation_policy',
+       'accommodates', 'bedrooms', 'bathrooms', 'beds', 'review_scores_rating',
+       'number_of_reviews', 'zipcode', 'amenities'].forEach(k => {
+        const el = document.getElementById(`f-${k}`);
+        if (el && lastFeatures[k] !== undefined && lastFeatures[k] !== null) {
+          el.value = lastFeatures[k];
+        }
+      });
+      document.getElementById('f-cleaning_fee').checked = Boolean(lastFeatures.cleaning_fee);
+      document.getElementById('f-instant_bookable').checked = lastFeatures.instant_bookable === 't';
+      switchTab('form');
+    });
+  </script>
+</body>
+</html>
